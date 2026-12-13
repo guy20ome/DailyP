@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DailyP</string>
+    <string name="title">DailyP</string>
+    <string name="subtitle">A new wallpaper from the web every morning at 7:00.\nOpen this app once to activate the daily schedule.</string>
+    <string name="refresh_now">Change wallpaper now</string>
+    <string name="refresh_toast">Fetching a new wallpaper…</string>
+</resources>

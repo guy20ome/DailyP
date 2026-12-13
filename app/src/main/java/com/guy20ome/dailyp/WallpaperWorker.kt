@@ -1,0 +1,39 @@
+package com.guy20ome.dailyp
+
+import android.app.WallpaperManager
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.URL
+
+class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        try {
+            val metrics = applicationContext.resources.displayMetrics
+            val width = metrics.widthPixels.coerceAtLeast(720)
+            val height = metrics.heightPixels.coerceAtLeast(1280)
+            val url = "https://picsum.photos/$width/$height?r=${System.currentTimeMillis()}"
+
+            val connection = URL(url).openConnection().apply {
+                connectTimeout = 15000
+                readTimeout = 30000
+            }
+            val bytes = connection.getInputStream().use { it.readBytes() }
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: return@withContext Result.failure()
+
+            val manager = WallpaperManager.getInstance(applicationContext)
+            manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+            manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
+            bitmap.recycle()
+
+            Result.success()
+        } catch (e: Exception) {
+            Result.retry()
+        }
+    }
+}

@@ -4,10 +4,10 @@ A tiny Android app that gives you a **new wallpaper every morning**, pulled from
 
 ## How it works
 
-- `DailyWallpaperScheduler` enqueues a `WorkManager` periodic job (every 24 h) whose first run is at the next 7:00 AM. WorkManager keeps the schedule across reboots.
-- `WallpaperWorker` downloads a random image at your screen resolution (with a cache-busting parameter so every run fetches a different photo) and applies it with `WallpaperManager`.
+- `DailyWallpaperScheduler` enqueues a `WorkManager` periodic job (every 24 h) whose first run is at the next scheduled time (default 7:00 AM, configurable in the app). WorkManager keeps the schedule across reboots.
+- `WallpaperWorker` downloads a random image at your screen resolution (with a cache-busting parameter so every run fetches a different photo), applies it with `WallpaperManager`, and stores the image URL as the current wallpaper source.
 - The app needs `INTERNET` and `SET_WALLPAPER` permissions, both declared in the manifest.
-- There is one button to fetch a new wallpaper immediately.
+- The main screen shows the source of the current wallpaper, a button to fetch a new one immediately, and a **Settings** button that opens a screen with a time picker to change the daily refresh time (saved to SharedPreferences and re-scheduled immediately).
 
 ## Build and install
 
@@ -18,5 +18,5 @@ A tiny Android app that gives you a **new wallpaper every morning**, pulled from
 
 ## Customize
 
-- Change the time: edit `HOUR_OF_DAY` / `MINUTE` in `DailyWallpaperScheduler.kt`.
+- Change the default time in code: edit the defaults in `Prefs.kt` (`refreshHour` / `refreshMinute`).
 - Change the image source: edit the URL in `WallpaperWorker.kt` (any direct image URL works, e.g. `https://picsum.photos/seed/picsum/1080/1920` for a fixed daily seed, or a themed source like `https://loremflickr.com/1080/1920/nature`).

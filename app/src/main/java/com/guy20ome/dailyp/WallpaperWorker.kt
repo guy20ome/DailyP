@@ -30,6 +30,7 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
             manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
             manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
             bitmap.recycle()
+            Prefs.saveLastSource(applicationContext, url)
 
             Result.success()
         } catch (e: Exception) {

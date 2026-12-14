@@ -7,9 +7,14 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.net.URL
 
 class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    companion object {
+        const val CURRENT_IMAGE_FILE = "current_wallpaper.jpg"
+    }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
@@ -23,6 +28,7 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 readTimeout = 30000
             }
             val bytes = connection.getInputStream().use { it.readBytes() }
+            File(applicationContext.filesDir, WallpaperWorker.CURRENT_IMAGE_FILE).writeBytes(bytes)
             val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 ?: return@withContext Result.failure()
 

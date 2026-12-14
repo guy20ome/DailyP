@@ -2,12 +2,16 @@ package com.guy20ome.dailyp
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import java.io.File
 
 class MainActivity : Activity() {
 
@@ -30,6 +34,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        applyBackground()
         val source = Prefs.lastSource(this)
         findViewById<TextView>(R.id.sourceText).text =
             if (source.isNullOrEmpty()) {
@@ -37,5 +42,16 @@ class MainActivity : Activity() {
             } else {
                 getString(R.string.current_source, source)
             }
+    }
+
+    private fun applyBackground() {
+        val root = findViewById<View>(R.id.rootLayout)
+        val file = File(filesDir, WallpaperWorker.CURRENT_IMAGE_FILE)
+        val bitmap = if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+        if (bitmap != null) {
+            root.background = BitmapDrawable(resources, bitmap)
+        } else {
+            root.background = null
+        }
     }
 }

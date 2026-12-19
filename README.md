@@ -4,8 +4,8 @@ A tiny Android app that gives you a **new wallpaper every morning**, pulled from
 
 ## How it works
 
-- `DailyWallpaperScheduler` enqueues a `WorkManager` periodic job (every 24 h) whose first run is at the next scheduled time (default 7:00 AM, configurable in the app). WorkManager keeps the schedule across reboots.
-- `WallpaperWorker` downloads a random image at your screen resolution (with a cache-busting parameter so every run fetches a different photo), applies it with `WallpaperManager`, and stores the image URL as the current wallpaper source.
+- `DailyWallpaperScheduler` enqueues a unique one-time `WorkManager` job delayed until the next scheduled time (default 7:00 AM, configurable in the app). After each run the worker schedules the following day's job, so every run is re-aligned to the wall-clock time rather than drifting by fixed 24 h intervals. WorkManager keeps the schedule across reboots.
+- `WallpaperWorker` downloads a random image at your screen resolution (with a cache-busting parameter so every run fetches a different photo), validates it, applies it to both home and lock screen with `WallpaperManager`, and stores the image URL as the current wallpaper source. Network errors are retried; invalid images are not saved.
 - The app needs `INTERNET` and `SET_WALLPAPER` permissions, both declared in the manifest.
 - The main screen uses the current wallpaper image as its own background, shows the source of the current wallpaper, a button to fetch a new one immediately, and a **Settings** button that opens a screen with a time picker to change the daily refresh time (saved to SharedPreferences and re-scheduled immediately).
 

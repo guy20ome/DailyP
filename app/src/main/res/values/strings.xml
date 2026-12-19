@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DailyP</string>
+    <string name="title">DailyP</string>
+    <string name="subtitle">A new wallpaper from the web every day.\nOpen this app once to activate the daily schedule.</string>
+    <string name="refresh_now">Change wallpaper now</string>
+    <string name="refresh_toast">Fetching a new wallpaper…</string>
+    <string name="settings">Settings</string>
+    <string name="settings_title">Daily refresh time</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved — schedule updated</string>
+    <string name="current_source">Current wallpaper source: %1$s</string>
+    <string name="no_wallpaper_yet">No wallpaper set yet — it will change automatically at the scheduled time.</string>
+</resources>

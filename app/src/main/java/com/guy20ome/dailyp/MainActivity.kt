@@ -42,6 +42,14 @@ class MainActivity : Activity() {
             } else {
                 getString(R.string.current_source, source)
             }
+        val author = Prefs.lastAuthor(this)
+        val authorView = findViewById<TextView>(R.id.authorText)
+        if (author.isNullOrEmpty()) {
+            authorView.visibility = View.GONE
+        } else {
+            authorView.visibility = View.VISIBLE
+            authorView.text = getString(R.string.photo_by, author)
+        }
     }
 
     private fun applyBackground() {

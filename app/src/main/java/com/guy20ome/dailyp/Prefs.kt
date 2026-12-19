@@ -8,6 +8,7 @@ object Prefs {
     private const val KEY_HOUR = "refresh_hour"
     private const val KEY_MINUTE = "refresh_minute"
     private const val KEY_SOURCE = "last_source"
+    private const val KEY_AUTHOR = "last_author"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -30,4 +31,12 @@ object Prefs {
     }
 
     fun lastSource(context: Context): String? = prefs(context).getString(KEY_SOURCE, null)
+
+    fun saveLastAuthor(context: Context, author: String) {
+        prefs(context).edit()
+            .putString(KEY_AUTHOR, author)
+            .apply()
+    }
+
+    fun lastAuthor(context: Context): String? = prefs(context).getString(KEY_AUTHOR, null)
 }

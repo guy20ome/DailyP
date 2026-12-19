@@ -30,9 +30,9 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
             applyWallpaper()
             DailyWallpaperScheduler.scheduleNext(applicationContext)
             Result.success()
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             Result.retry()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             DailyWallpaperScheduler.scheduleNext(applicationContext)
             Result.failure()
         }
@@ -65,7 +65,7 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
             bitmap,
             null,
             true,
-            WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+            WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK,
         )
         bitmap.recycle()
         Prefs.saveLastSource(applicationContext, photo.imageUrl)
@@ -90,10 +90,14 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         }
 
         val id = obj.textOrNull("id") ?: throw IOException("Picsum entry is missing an id")
+        val author = obj.textOrNull("author") ?: "Unknown"
+        
+        // For Picsum photos, we don't have real descriptions, so return null
+        // This will hide the description in the UI
         return Photo(
             imageUrl = "https://picsum.photos/id/$id/$width/$height",
-            author = obj.textOrNull("author") ?: "Unknown",
-            description = null
+            author = author,
+            description = null,
         )
     }
 
@@ -110,7 +114,7 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         conn.connectTimeout = 15000
         conn.readTimeout = 30000
         val code = conn.responseCode
-        if (code == 401 || code == 403) {
+        if ((code == 401) || (code == 403)) {
             throw IllegalStateException("Unsplash Access Key was rejected (HTTP $code)")
         }
         if (code >= 400) {

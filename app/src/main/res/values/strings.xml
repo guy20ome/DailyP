@@ -10,5 +10,11 @@
     <string name="save">Save</string>
     <string name="saved">Saved — schedule updated</string>
     <string name="current_source">Current wallpaper source: %1$s</string>
+    <string name="photo_by">Photo by %1$s</string>
     <string name="no_wallpaper_yet">No wallpaper set yet — it will change automatically at the scheduled time.</string>
+    <string name="image_source_label">Image source</string>
+    <string name="source_picsum">Picsum (random photos)</string>
+    <string name="source_unsplash">Unsplash (includes descriptions)</string>
+    <string name="unsplash_key_label">Unsplash Access Key</string>
+    <string name="unsplash_key_hint">Paste your Unsplash Access Key</string>
 </resources>

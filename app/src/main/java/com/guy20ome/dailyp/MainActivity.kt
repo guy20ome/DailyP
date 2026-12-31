@@ -2,11 +2,14 @@ package com.guy20ome.dailyp
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.work.OneTimeWorkRequestBuilder
@@ -61,13 +64,57 @@ class MainActivity : Activity() {
     }
 
     private fun applyBackground() {
-        val root = findViewById<View>(R.id.rootLayout)
         val file = File(filesDir, WallpaperWorker.CURRENT_IMAGE_FILE)
         val bitmap = if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
-        if (bitmap != null) {
-            root.background = BitmapDrawable(resources, bitmap)
-        } else {
-            root.background = null
+        findViewById<ImageView>(R.id.backgroundImage).setImageBitmap(bitmap)
+        updateColors(bitmap)
+    }
+
+    private fun updateColors(bitmap: Bitmap?) {
+        val darkBackground = bitmap?.isDark() == true
+        val textColor = if (darkBackground) Color.WHITE else Color.BLACK
+        val scrimColor = when {
+            bitmap == null -> Color.TRANSPARENT
+            darkBackground -> Color.argb(128, 0, 0, 0)
+            else -> Color.argb(128, 255, 255, 255)
         }
+        findViewById<View>(R.id.contentLayout).setBackgroundColor(scrimColor)
+
+        val textViewIds = intArrayOf(
+            R.id.titleText,
+            R.id.subtitleText,
+            R.id.sourceText,
+            R.id.authorText,
+            R.id.locationText
+        )
+        for (id in textViewIds) {
+            findViewById<TextView>(id).setTextColor(textColor)
+        }
+
+        val buttonBackground = ColorStateList.valueOf(
+            if (darkBackground) Color.DKGRAY else Color.LTGRAY
+        )
+        for (id in intArrayOf(R.id.refreshButton, R.id.settingsButton)) {
+            val button = findViewById<Button>(id)
+            button.setTextColor(textColor)
+            button.backgroundTintList = buttonBackground
+        }
+    }
+
+    private fun Bitmap.isDark(): Boolean {
+        val stepX = (width / 32).coerceAtLeast(1)
+        val stepY = (height / 32).coerceAtLeast(1)
+        var luminanceTotal = 0.0
+        var sampleCount = 0
+        for (y in 0 until height step stepY) {
+            for (x in 0 until width step stepX) {
+                val pixel = getPixel(x, y)
+                luminanceTotal += 0.2126 * Color.red(pixel) +
+                    0.7152 * Color.green(pixel) +
+                    0.0722 * Color.blue(pixel)
+                sampleCount++
+            }
+        }
+        return luminanceTotal / sampleCount < 128.0
     }
 }

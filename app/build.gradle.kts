@@ -12,7 +12,16 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("../release/dailyp-release.jks")
+            storePassword = "DailyP2024!"
+            keyAlias = "dailyp"
+            keyPassword = "DailyP2024!"
+        }
     }
 
     buildTypes {
@@ -22,6 +31,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

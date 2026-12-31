@@ -23,7 +23,12 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         const val CURRENT_IMAGE_FILE = "current_wallpaper.jpg"
     }
 
-    private data class Photo(val imageUrl: String, val author: String, val description: String?)
+    private data class Photo(
+        val imageUrl: String,
+        val author: String,
+        val description: String?,
+        val location: String?
+    )
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
@@ -71,6 +76,7 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         Prefs.saveLastSource(applicationContext, photo.imageUrl)
         Prefs.saveLastAuthor(applicationContext, photo.author)
         Prefs.saveLastDescription(applicationContext, photo.description)
+        Prefs.saveLastLocation(applicationContext, photo.location)
     }
 
     private fun fetchPicsumPhoto(width: Int, height: Int): Photo {
@@ -93,7 +99,8 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         return Photo(
             imageUrl = "https://picsum.photos/id/$id/$width/$height",
             author = obj.textOrNull("author") ?: "Unknown",
-            description = null
+            description = null,
+            location = null
         )
     }
 
@@ -126,12 +133,23 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
         val author = obj.optJSONObject("user")?.textOrNull("name") ?: "Unknown"
         val description = obj.textOrNull("alt_description") ?: obj.textOrNull("description")
+        val location = obj.optJSONObject("location")?.let { locationObj ->
+            locationObj.textOrNull("name") ?: listOfNotNull(
+                locationObj.textOrNull("city"),
+                locationObj.textOrNull("country")
+            ).joinToString(", ").takeIf { it.isNotBlank() }
+        }
         val raw = obj.optJSONObject("urls")?.textOrNull("raw")
             ?: throw IOException("Unsplash response is missing an image URL")
         val sep = if (raw.contains("?")) "&" else "?"
         val imageUrl = "$raw${sep}w=$width&h=$height&fit=crop"
 
-        return Photo(imageUrl = imageUrl, author = author, description = description)
+        return Photo(
+            imageUrl = imageUrl,
+            author = author,
+            description = description,
+            location = location
+        )
     }
 
     private fun JSONObject.textOrNull(key: String): String? =

@@ -58,6 +58,14 @@ class MainActivity : Activity() {
             descriptionView.visibility = View.VISIBLE
             descriptionView.text = description
         }
+        val location = Prefs.lastLocation(this)
+        val locationView = findViewById<TextView>(R.id.locationText)
+        if (location.isNullOrBlank()) {
+            locationView.visibility = View.GONE
+        } else {
+            locationView.visibility = View.VISIBLE
+            locationView.text = getString(R.string.photo_location, location)
+        }
     }
 
     private fun applyBackground() {

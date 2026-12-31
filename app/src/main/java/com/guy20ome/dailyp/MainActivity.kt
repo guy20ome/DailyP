@@ -50,14 +50,6 @@ class MainActivity : Activity() {
             authorView.visibility = View.VISIBLE
             authorView.text = getString(R.string.photo_by, author)
         }
-        val description = Prefs.lastDescription(this)
-        val descriptionView = findViewById<TextView>(R.id.descriptionText)
-        if (description.isNullOrBlank()) {
-            descriptionView.visibility = View.GONE
-        } else {
-            descriptionView.visibility = View.VISIBLE
-            descriptionView.text = description
-        }
         val location = Prefs.lastLocation(this)
         val locationView = findViewById<TextView>(R.id.locationText)
         if (location.isNullOrBlank()) {

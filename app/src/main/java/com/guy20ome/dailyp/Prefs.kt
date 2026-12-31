@@ -12,7 +12,6 @@ object Prefs {
     private const val KEY_MINUTE = "refresh_minute"
     private const val KEY_SOURCE = "last_source"
     private const val KEY_AUTHOR = "last_author"
-    private const val KEY_DESCRIPTION = "last_description"
     private const val KEY_LOCATION = "last_location"
     private const val KEY_IMAGE_SOURCE = "image_source"
     private const val KEY_UNSPLASH_KEY = "unsplash_key"
@@ -64,19 +63,6 @@ object Prefs {
     }
 
     fun lastAuthor(context: Context): String? = prefs(context).getString(KEY_AUTHOR, null)
-
-    fun saveLastDescription(context: Context, description: String?) {
-        val editor = prefs(context).edit()
-        if (description.isNullOrBlank()) {
-            editor.remove(KEY_DESCRIPTION)
-        } else {
-            editor.putString(KEY_DESCRIPTION, description)
-        }
-        editor.apply()
-    }
-
-    fun lastDescription(context: Context): String? =
-        prefs(context).getString(KEY_DESCRIPTION, null)
 
     fun saveLastLocation(context: Context, location: String?) {
         val editor = prefs(context).edit()

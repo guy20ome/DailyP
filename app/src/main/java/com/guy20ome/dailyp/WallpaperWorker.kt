@@ -26,7 +26,6 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
     private data class Photo(
         val imageUrl: String,
         val author: String,
-        val description: String?,
         val location: String?
     )
 
@@ -75,7 +74,6 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         bitmap.recycle()
         Prefs.saveLastSource(applicationContext, photo.imageUrl)
         Prefs.saveLastAuthor(applicationContext, photo.author)
-        Prefs.saveLastDescription(applicationContext, photo.description)
         Prefs.saveLastLocation(applicationContext, photo.location)
     }
 
@@ -99,7 +97,6 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         return Photo(
             imageUrl = "https://picsum.photos/id/$id/$width/$height",
             author = obj.textOrNull("author") ?: "Unknown",
-            description = null,
             location = null
         )
     }
@@ -132,7 +129,6 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         }
 
         val author = obj.optJSONObject("user")?.textOrNull("name") ?: "Unknown"
-        val description = obj.textOrNull("alt_description") ?: obj.textOrNull("description")
         val location = obj.optJSONObject("location")?.let { locationObj ->
             locationObj.textOrNull("name") ?: listOfNotNull(
                 locationObj.textOrNull("city"),
@@ -147,7 +143,6 @@ class WallpaperWorker(context: Context, params: WorkerParameters) : CoroutineWor
         return Photo(
             imageUrl = imageUrl,
             author = author,
-            description = description,
             location = location
         )
     }

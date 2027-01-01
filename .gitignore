@@ -7,3 +7,9 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Release signing files
+*.jks
+*.keystore
+release/signing.properties
+app/release/signing.properties
